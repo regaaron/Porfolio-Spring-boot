@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PersonalInfo {
 
-    private Long idl;
+    private Long id;
     private String firstName;
     private String lastName;
     private String title;
