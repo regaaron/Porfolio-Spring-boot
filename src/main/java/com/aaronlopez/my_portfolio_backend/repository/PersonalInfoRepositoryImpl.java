@@ -2,6 +2,7 @@ package com.aaronlopez.my_portfolio_backend.repository;
 
 import com.aaronlopez.my_portfolio_backend.model.PersonalInfo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -21,7 +22,7 @@ public class PersonalInfoRepositoryImpl implements IPersonalInfoRepository{
 
     private final RowMapper<PersonalInfo> personalInfoRowMapper = (rs,numRow) ->{
         PersonalInfo info = new PersonalInfo();
-        info.setIdl(rs.getLong("id"));
+        info.setId(rs.getLong("id"));
         info.setFirstName(rs.getString("first_name"));
         info.setLastName(rs.getString("last_name"));
         info.setTitle(rs.getString("title"));
@@ -85,10 +86,26 @@ public class PersonalInfoRepositoryImpl implements IPersonalInfoRepository{
         return personalInfo;
     }
 
+//    @Override
+//    public Optional<PersonalInfo> findByid(Long id) {
+//        String sql = "SELECT * FROM personal_info WHERE id = ?";
+//
+//        List<PersonalInfo> infos = jdbcTemplate.query(sql, personalInfoRowMapper, id);
+//        return infos.stream().findFirst();
+//    }
+
     @Override
     public Optional<PersonalInfo> findByid(Long id) {
-        return Optional.empty();
+        String sql = "SELECT * FROM personal_info WHERE id = ?";
+
+        try{
+            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, personalInfoRowMapper, id));
+        }catch (EmptyResultDataAccessException e){
+            return Optional.empty();
+        }
+
     }
+
 
     @Override
     public List<PersonalInfo> findAll() {
