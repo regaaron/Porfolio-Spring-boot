@@ -30,7 +30,7 @@ public class PersonalInfoRepositoryImpl implements IPersonalInfoRepository{
         info.setProfileImageUrl(rs.getString("profile_image_url"));
         info.setYearsOfExperience(rs.getObject("years_of_experience",Integer.class));// Handle potential null value for yearsOfExperience
         info.setEmail(rs.getString("email"));
-        info.setPhoneNumber(rs.getString("phone_number"));
+        info.setPhoneNumber(rs.getString("phone"));
         info.setLinkedInUrl(rs.getString("linkedin_url"));
         info.setGithubUrl(rs.getString("github_url"));
         return info;
@@ -40,7 +40,7 @@ public class PersonalInfoRepositoryImpl implements IPersonalInfoRepository{
     @Override
     public PersonalInfo save(PersonalInfo personalInfo) {
         if(personalInfo.getId() == null){
-            String sql = "INSERT INTO personal_info (first_name, last_name, title, profile_description, profile_image_url, years_of_experience, email, phone_number, linkedin_url, github_url)" +
+            String sql = "INSERT INTO personal_info (first_name, last_name, title, profile_description, profile_image_url, years_of_experience, email, phone, linkedin_url, github_url)" +
                     " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -67,7 +67,7 @@ public class PersonalInfoRepositoryImpl implements IPersonalInfoRepository{
         }else{
             String sql = "UPDATE personal_info SET first_name = ?, last_name = ?, title = ?, " +
                     "profile_description = ?, profile_image_url = ?, years_of_experience = ?, email = ?," +
-                    " phone_number = ?, linkedin_url = ?, github_url = ? WHERE id = ?";
+                    " phone = ?, linkedin_url = ?, github_url = ? WHERE id = ?";
 
             jdbcTemplate.update(sql,
                     personalInfo.getFirstName(),
