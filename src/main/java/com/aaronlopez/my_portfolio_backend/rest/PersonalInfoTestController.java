@@ -47,4 +47,17 @@ public class PersonalInfoTestController {
         return new ResponseEntity<>(newPersonalInfo,HttpStatus.CREATED);
     }
 
+    @PostMapping("{id}")
+    public PersonalInfo update(@PathVariable Long id,@RequestBody PersonalInfo personalInfo){
+        personalInfo.setId(id);
+        return personalInfoService.save(personalInfo);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteBYID(@PathVariable Long id){
+        personalInfoService.deleteById(id);
+    }
+
+
+
 }
