@@ -25,7 +25,7 @@ public class EducationRepositoryImp implements IEducationRepository {
         Education education = new Education();
         education.setId(re.getLong("id"));
         education.setDegree(re.getString("degree"));
-        education.setInstitution(re.getString("institution_name"));
+        education.setInstitution(re.getString("institution"));
         education.setStartDate(re.getDate("start_date").toLocalDate());
         education.setEndDate(re.getDate("end_date").toLocalDate());
         education.setDescription(re.getString("description"));
@@ -36,7 +36,7 @@ public class EducationRepositoryImp implements IEducationRepository {
     @Override
     public Education save(Education education) {
         if(education.getId() == null){
-            String sql = "INSERT INTO education (degree, institution_name, start_date, end_date, description, personal_info_id) VALUES (?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO educations (degree, institution, start_date, end_date, description, personal_info_id) VALUES (?, ?, ?, ?, ?, ?)";
             KeyHolder keyHolder = new GeneratedKeyHolder();
             jdbcTemplate.update(con -> {
                 PreparedStatement ps = con.prepareStatement(sql, new String[]{"id"});
@@ -51,7 +51,7 @@ public class EducationRepositoryImp implements IEducationRepository {
 
             education.setId(Objects.requireNonNull(keyHolder.getKey()).longValue());
         }else{
-            String sql = "UPDATE education SET degree = ?, institution_name = ?, start_date = ?, end_date = ?, description = ?, personal_info_id = ? WHERE id = ?";
+            String sql = "UPDATE educations SET degree = ?, institution = ?, start_date = ?, end_date = ?, description = ?, personal_info_id = ? WHERE id = ?";
             jdbcTemplate.update(sql,
                     education.getDegree(),
                     education.getInstitution(),
@@ -67,7 +67,7 @@ public class EducationRepositoryImp implements IEducationRepository {
     @Override
     public Optional<Education> findById(Long id) {
         try{
-            String sql = "SELECT * FROM education WHERE id = ?";
+            String sql = "SELECT * FROM educations WHERE id = ?";
             Education education = jdbcTemplate.queryForObject(sql, educationRowMapper, id);
             return Optional.ofNullable(education);
         }catch (EmptyResultDataAccessException e){
@@ -77,20 +77,20 @@ public class EducationRepositoryImp implements IEducationRepository {
 
     @Override
     public List<Education> findAll() {
-        String sql = "SELECT * FROM education";
+        String sql = "SELECT * FROM educations";
 
         return  jdbcTemplate.query(sql, educationRowMapper);
     }
 
     @Override
     public void deleteById(Long id) {
-        String sql = "DELETE FROM education WHERE id = ?";
+        String sql = "DELETE FROM educations WHERE id = ?";
         jdbcTemplate.update(sql, id);
     }
 
     @Override
     public List<Education> findByPersonalInfoId(Long personalInfoId) {
-        String sql = "SELECT * FROM education WHERE personal_info_id = ?";
+        String sql = "SELECT * FROM educations WHERE personal_info_id = ?";
         return  jdbcTemplate.query(sql, educationRowMapper, personalInfoId);
     }
 }

@@ -1,0 +1,54 @@
+package com.aaronlopez.my_portfolio_backend.rest;
+
+
+import com.aaronlopez.my_portfolio_backend.model.Education;
+import com.aaronlopez.my_portfolio_backend.repository.IEducationRepository;
+import com.aaronlopez.my_portfolio_backend.service.EducationService;
+import com.aaronlopez.my_portfolio_backend.service.IEducationService;
+import org.apache.catalina.LifecycleState;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/education")
+public class EducationController {
+
+    private final IEducationService educationService;
+
+
+    public EducationController(IEducationService educationService){
+        this.educationService = educationService;
+    }
+
+    @GetMapping
+    public List<Education> findAll(){
+        return educationService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Education> findById(@PathVariable Long id){
+        return educationService.findById(id);
+    }
+
+    @PostMapping
+    public Education save(@RequestBody Education education){
+        return educationService.save(education);
+    }
+
+    @PutMapping("/{id}")
+    public Education update(@PathVariable Long id, @RequestBody Education education){
+        education.setId(id);
+        return educationService.save(education);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteById(@PathVariable Long id){
+        educationService.deleteById(id);
+    }
+
+
+
+
+}
