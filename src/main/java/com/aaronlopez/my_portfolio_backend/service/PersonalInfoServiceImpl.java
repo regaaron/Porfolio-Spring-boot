@@ -1,5 +1,6 @@
 package com.aaronlopez.my_portfolio_backend.service;
 
+import com.aaronlopez.my_portfolio_backend.exception.ValidationException;
 import com.aaronlopez.my_portfolio_backend.model.PersonalInfo;
 import com.aaronlopez.my_portfolio_backend.repository.IPersonalInfoRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class PersonalInfoServiceImpl implements IPersonalInfoService{
             validator.validate(personalInfo,result);
         if(result.hasErrors()){
             System.out.println("Errores de validación: " + result.getAllErrors());
-            throw new IllegalArgumentException("Errores: " + result.getAllErrors());
+            throw new ValidationException(result);
         }
         return personalInfoRepository.save(personalInfo);
     }

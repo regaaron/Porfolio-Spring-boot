@@ -18,14 +18,14 @@ public class PersonalInfo {
     @NotBlank(message = "El nombre no puede estar vacio")
     private String firstName;
 
-    @NotBlank
+    @NotBlank(message = "El apellido no puede estar vacio")
     private String lastName;
 
-    @NotBlank
+    @NotBlank (message = "El título no puede estar vacio")
     private String title;
-    @NotBlank
+    @NotBlank (message = "La descripción del perfil no puede estar vacia")
     private String profileDescription;
-    @NotBlank
+    @NotBlank (message = "La URL de la imagen de perfil no puede estar vacia")
     private String profileImageUrl;
     @Min(value = 0 ,message = "Los años de experiencia no pueden ser negativos")
     private Integer yearsOfExperience;
