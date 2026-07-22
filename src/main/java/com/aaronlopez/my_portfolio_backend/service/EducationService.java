@@ -1,9 +1,14 @@
 package com.aaronlopez.my_portfolio_backend.service;
 
+import com.aaronlopez.my_portfolio_backend.exception.ValidationException;
 import com.aaronlopez.my_portfolio_backend.model.Education;
 import com.aaronlopez.my_portfolio_backend.repository.IEducationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.Validator;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,43 +19,40 @@ import java.util.Optional;
 public class EducationService implements IEducationService{
 
     private final IEducationRepository educationRepository;
-
+    private final Validator validator;
 
     @Override
+    @Transactional
     public Education save(Education education) {
-        //validar la fecha de inicio y fin
-        if (education.getStartDate() == null) {
-           throw new IllegalArgumentException("La fecha de inicio no puede ser nula");
+        BindingResult result = new BeanPropertyBindingResult(education,"education");
+        validator.validate(education,result);
+        if(result.hasErrors()){
+            throw new ValidationException(result);
         }
-
-        if (education.getEndDate() == null){
-            throw new IllegalArgumentException("La fecha de fin no puede ser nula");
-        }
-
-        if(education.getStartDate().isAfter(education.getEndDate())){
-            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin");
-        }
-
 
         return educationRepository.save(education);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Education> findById(Long id) {
         return educationRepository.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Education> findAll() {
         return educationRepository.findAll();
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
         educationRepository.deleteById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Education> findByPersonalInfoId(Long personalInfoId) {
         return educationRepository.findByPersonalInfoId(personalInfoId);
     }

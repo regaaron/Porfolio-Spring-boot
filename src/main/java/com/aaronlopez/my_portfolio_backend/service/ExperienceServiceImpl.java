@@ -1,9 +1,15 @@
 package com.aaronlopez.my_portfolio_backend.service;
 
+import com.aaronlopez.my_portfolio_backend.exception.ValidationException;
 import com.aaronlopez.my_portfolio_backend.model.Experience;
 import com.aaronlopez.my_portfolio_backend.repository.IExperienceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.Validator;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -13,47 +19,42 @@ import java.util.Optional;
 public class ExperienceServiceImpl implements IExperienceService {
 
     private final IExperienceRepository experienceRepository;
+    private final Validator validator;
 
 
     @Override
+    @Transactional(readOnly = true)
     public List<Experience> findAll() {
         return experienceRepository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Experience> findById(Long id) {
         return experienceRepository.findById(id);
     }
 
     @Override
+    @Transactional
     public Experience save(Experience experience) {
-        //validacion de fechas
-        if (experience.getStartDate() == null) {
-            throw new IllegalArgumentException("La fecha de inicio no puede ser nula");
-        }
-        if (experience.getEndDate() == null){
-            throw new IllegalArgumentException("La fecha de fin no puede ser nula");
-        }
-        if(experience.getStartDate().isAfter(experience.getEndDate())){
-            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin");
+
+        BindingResult result = new BeanPropertyBindingResult(experience, "experience");
+        validator.validate(experience, result);
+        if (result.hasErrors()) {
+            throw new ValidationException(result);
         }
 
-        //validacion de jobtitle y companyName
-        if (experience.getJobTitle() == null || experience.getJobTitle().isEmpty()) {
-            throw new IllegalArgumentException("El título del trabajo no puede ser nulo o vacío");
-        }
-        if (experience.getCompanyName() == null || experience.getCompanyName().isEmpty()) {
-            throw new IllegalArgumentException("El nombre de la empresa no puede ser nulo o vacío");
-        }
         return experienceRepository.save(experience);
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
         experienceRepository.deleteById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Experience> findByPersonalInfoId(Long personalInfoId) {
         return experienceRepository.findByPersonalInfoId(personalInfoId);
     }
